@@ -382,18 +382,13 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 String pkg = bar < 0 ? sp : sp.substring(0, bar);
                 Entry real = realByPkg.get(pkg);
                 if (real == null && bar >= 0) real = realByPkg.get(sp.substring(bar + 1));
+                if (real == null) continue; // skip synthetic demos: only real installed+visible apps get the wordmark
+                used.add(real);
                 Drawable brandBanner = createTvosIconDrawable(i);
-                if (real != null) {
-                    used.add(real);
-                    curated.add(new Entry(real.kind, SPEC_LABELS[i], real.component, brandBanner, null, null, SPEC_ACCENTS[i], false));
-                } else {
-                    curated.add(new Entry(Entry.APP, SPEC_LABELS[i],
-                            new ComponentName(pkg, pkg + ".ShowcaseActivity"),
-                            brandBanner, null, null, SPEC_ACCENTS[i], true));
-                }
+                curated.add(new Entry(real.kind, SPEC_LABELS[i], real.component, brandBanner, null, null, SPEC_ACCENTS[i], false));
             }
             for (Entry entry : fresh) {
-                if (!used.contains(entry)) curated.add(entry);
+                if (!used.contains(entry)) curated.add(entry); // append remaining real packages without duplicate
             }
             fresh = curated;
             docked = Math.min(dockSize, fresh.size());
@@ -1279,7 +1274,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             "AnimeTV", "Prime Video", "CloudStream", "Rakuten Viki"
     };
     private static final String[] SPEC_PKGS = {
-            "com.teamsmart.videomanager.tv|com.google.android.youtube.tv",
+            "org.smarttube.stable|com.teamsmart.videomanager.tv",
             "com.netflix.ninja",
             "in.startv.hotstar",
             "com.crunchyroll.crunchyroid",
